@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  PORTFOLIO: Thuledu Tshabalala, Junior Business and Systems Analyst
+  Written for: Analyst: Analysis and Design (Ref RTMC/RTIT/AAD/2026)
+
+  HOW THIS FILE IS ORGANISED
+  1. <head>     page title, font, shared colours and base styles
+  2. <body>     one block per section, top to bottom. Each section
+                has its own small <style> just before its HTML, so
+                what you see on screen and its styling sit together.
+  3. <script>   at the very bottom. It fills in the tables and draws
+                the three diagrams (hero picture, swimlane, data model)
+                from plain lists of data, so you can change wording
+                by editing a list without touching the drawing code.
+
+  TO EDIT TEXT: search for the words you see on the page.
+  TO EDIT TABLE ROWS: look in the <script> for the lists named
+  fitRows, requirements and testCases.
+  ============================================================
+-->
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thuledu Tshabalala: Analyst Portfolio</title>
+<meta name="claude:search" content="A one-page portfolio website for a junior business and systems analyst applying for an analysis and design role in road traffic information systems. It maps each job requirement to real work experience and to a practice case study on driving licence card renewal, with an as-is and to-be swimlane, a requirements excerpt, a data model with database rules, a redesigned form, an SOP and test cases. Styled like road signage in asphalt black, sign yellow and white.">
+
+<!-- Font: Overpass is based on the lettering used on highway signs -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* DESIGN PLAN
+   VOICE: honest, keen and precise; a junior analyst showing real practice work.
+   IDEA: a road-traffic design pack: the page reads like a set of spec sheets.
+   PICTURE: a fanned stack of deliverables, plus a working as-is/to-be swimlane.
+   COLOUR and TYPE: asphalt black, road-sign yellow, white; red only for pain points. Overpass.
+   LAYOUT: dark hero, sticky section links, white and asphalt bands taking turns. */
+
+/* ---- Colour variables ----
+   light-dark(A, B): A is used in light mode, B in dark mode. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121417);    /* page background */
+  --ink:light-dark(#15181c,#eceef1);   /* main text */
+  --mut:light-dark(#545b64,#a7aeb7);   /* softer text for notes */
+  --line:light-dark(#dfe2e6,#2c3137);  /* table and divider lines */
+  --card:light-dark(#f5f6f7,#1b1f23);  /* light boxes */
+  --asph:#1b1e22;                      /* asphalt: dark bands */
+  --sign:#ffc20e;                      /* road-sign yellow: main accent */
+  --red:light-dark(#c8231b,#ff6b5e);   /* pain points */
+  --ok:light-dark(#1f7a4a,#5fd39a);    /* improvements */
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+/* ---- Base styles shared by every section ---- */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(30px,4vw,44px)}
+h3{font-size:20px;font-weight:800;line-height:1.25}
+p{margin:0 0 1em;max-width:68ch}
+a{color:inherit}
+
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}   /* a full-width section */
+.wrap{max-width:1240px;margin:0 auto}               /* keeps content from getting too wide */
+.dark{background:var(--asph);color:#eef0f2;--mut:#b4bac2;--line:#343a41;--card:#24282d;--ink:#eef0f2} /* dark bands swap the colours */
+.lede{font-size:19px;color:var(--mut);max-width:62ch} /* intro paragraph under a heading */
+.note{font-size:13.5px;color:var(--mut)}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 8px;border-radius:4px;background:var(--sign);color:#15181c;white-space:nowrap}
+.fill{border-bottom:2px dashed var(--sign);padding:0 2px} /* marks something you still need to add */
+
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}   /* wide diagrams scroll sideways on phones */
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+
+/* Tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:800;font-size:14px;color:var(--mut)}
+
+/* On phones, tables with class "stack" turn each row into a small card.
+   The script in <head> below copies each column heading into data-l so it can be shown as a label. */
+@media(max-width:600px){
+  table{font-size:13px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800;color:var(--mut)}
+  .stack td:empty{display:none}
+}
+/* Respect people who have turned off animations */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+
+<!-- Labels table cells with their column heading (used by the phone layout above) -->
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<!-- ============================================================
+     SECTION 1: HERO (first screen)
+     Name, headline, key facts, two buttons and the deliverables picture.
+     ============================================================ -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,56px);margin-bottom:.3em}
+.who{font-size:18px;font-weight:800;color:var(--sign);margin-bottom:14px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0 26px;font-size:15px;color:var(--mut)}
+.facts b{color:#fff;font-weight:800}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:6px;font-weight:800;text-decoration:none;border:2px solid var(--sign)}
+.btn.p{background:var(--sign);color:#15181c}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.stackfig{min-height:400px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.stackfig{min-height:330px}}
+</style>
+<header class="band dark">
+ <div class="wrap hero">
+  <div>
+   <div class="who">Thuledu Tshabalala · Junior Business and Systems Analyst</div>
+   <h1>I turn business needs into clear requirements that developers can build and testers can check.</h1>
+   <p class="lede">As a functional analyst, I turned what clients asked for into working SAP Ariba solutions. As a developer at MTN, I've seen what makes a requirement easy or hard to build. That's the view from both sides I'd bring to analysis and design. This portfolio shows it at work on a real public service: renewing a driving licence card.</p>
+   <div class="facts">
+    <span><b>3+ years</b> in implementation and Agile teams</span>
+    <span><b>BCIS (NQF 7)</b> and <b>PG Dip Data Analytics (NQF 8)</b></span>
+    <span><b>Germiston</b>, Gauteng</span>
+   </div>
+   <div class="btns"><a class="btn p" href="#fit">How I match the role</a><a class="btn" href="#case">See the case study</a></div>
+  </div>
+  <!-- The picture is drawn by drawHeroStack() in the script -->
+  <div class="fig stackfig" aria-label="A fanned stack of analysis documents: process model, data model, requirements, SOP and test pack"><svg id="stack" viewBox="0 0 520 420" preserveAspectRatio="xMidYMid meet"></svg></div>
+ </div>
+</header>
+
+<!-- ============================================================
+     SECTION 2: SECTION LINKS (stays at the top while scrolling on wide screens)
+     ============================================================ -->
+<style>
+nav.links{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.links .scroll{display:flex;gap:4px;padding:0 max(5vw,16px);white-space:nowrap;max-width:1340px;margin:0 auto}
+nav.links a{flex:none;padding:13px 10px;font-weight:800;font-size:15px;text-decoration:none;color:var(--mut);border-bottom:3px solid transparent}
+nav.links a:hover,nav.links a:focus-visible{color:var(--ink);border-color:var(--sign);outline:none}
+@media(max-width:900px){nav.links{position:static}}
+</style>
+<nav class="links" aria-label="Sections"><div class="scroll">
+ <a href="#fit">Role fit</a><a href="#case">Case study</a><a href="#process">Process model</a><a href="#brsd">Requirements</a><a href="#data">Data design</a><a href="#form">Form redesign</a><a href="#sop">SOP</a><a href="#test">Testing</a><a href="#agile">How I work</a><a href="#about">About me</a>
+</div></nav>
+
+<!-- ============================================================
+     SECTION 3: ROLE FIT
+     Each line of the job advert, what I have done at work, and where
+     to see practice on this page. Rows come from the fitRows list in the script.
+     ============================================================ -->
+<section class="band" id="fit"><div class="wrap">
+ <h2>The role, matched to what I've done and where to see it</h2>
+ <p class="lede">For each responsibility in the advert: what I have done in my jobs so far, and a link to where I practised it on this page. Where something is new to me, I say so.</p>
+ <table class="stack"><thead><tr><th>The role asks for</th><th>What I've done at work</th><th>See it here</th></tr></thead><tbody id="fitrows"></tbody></table>
+</div></section>
+
+<!-- ============================================================
+     SECTION 4: CASE STUDY SUMMARY
+     ============================================================ -->
+<style>
+.case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px}
+.case div{border-top:4px solid var(--sign);padding-top:14px}
+.case b{display:block;font-size:18px;margin-bottom:4px}
+@media(max-width:760px){.case{grid-template-columns:1fr}}
+</style>
+<section class="band dark" id="case"><div class="wrap">
+ <h2>Practice case study: one visit to renew a driving licence card</h2>
+ <p class="lede">A self-directed learning project. It's based only on public information about the NaTIS (National Traffic Information System) online booking route and the renewal process at a Driving Licence Testing Centre (DLTC), and isn't linked to or endorsed by any agency. The pain points are my assumptions. On a real project I'd check them with applicants and officers before designing anything.</p>
+ <div class="case">
+  <div><b>The problem</b>Applicants book a slot online, then queue at the DLTC, fill in a paper form with details the register already holds, and come back later to collect the card. Officers type the same details in again.</div>
+  <div><b>What I did</b>Desk research, a stakeholder list, an as-is model and a look at root causes. Then a to-be design, traced from pain points to requirements, data, a screen, an SOP and tests.</div>
+  <div><b>What I'd propose</b>Pre-fill the application from the register, pay and confirm the address online, check only ID and biometrics at the DLTC, send status updates, and offer courier delivery as the default.</div>
+ </div>
+</div></section>
+
+<!-- ============================================================
+     SECTION 5: PROCESS MODEL
+     The swimlane is drawn by drawSwimlane() in the script.
+     The two buttons switch between the "as" and "to" flows.
+     ============================================================ -->
+<style>
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:6px 0 18px}
+.seg button{font:inherit;font-weight:800;min-height:44px;padding:0 18px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--sign);outline-offset:-3px}
+.lane{min-width:960px}
+#swim text{font-family:Overpass,Arial,sans-serif}
+.pains{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 26px;margin-top:20px;padding:0;list-style:none}
+.pains li{display:flex;gap:10px;font-size:15px}
+.pains i{flex:none;width:24px;height:24px;border-radius:50%;color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
+.stake{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
+.stake div{background:var(--card);border-radius:8px;padding:16px}
+.stake b{display:block}
+</style>
+<section class="band" id="process"><div class="wrap">
+ <h2>Process model: from two visits to one</h2>
+ <p class="lede">A swimlane diagram in BPMN (Business Process Model and Notation) style. Switch between how renewal works today and the process I'd propose. Each number is explained below the diagram.</p>
+ <div class="seg" role="group" aria-label="Process view"><button id="bAs" aria-pressed="true">As-is</button><button id="bTo" aria-pressed="false">To-be</button></div>
+ <div class="scroll"><svg id="swim" class="lane" viewBox="0 0 1000 430" role="img" aria-label="Swimlane process diagram"></svg></div>
+ <ul class="pains" id="pains"></ul>
+
+ <h3 style="margin-top:34px">Who I'd talk to, and how</h3>
+ <p>This is how I gathered requirements on SAP Ariba projects: ask the people who do the work, then confirm what I heard in writing.</p>
+ <div class="stake">
+  <div><b>Applicants</b>Short interviews at a DLTC and an online survey, to learn real wait times and why people come back a second time.</div>
+  <div><b>DLTC officers</b>Watch them work and run a workshop, to see where details are typed twice and which problems come up most.</div>
+  <div><b>Legal and policy</b>Go through the regulations with them, to separate what the law requires from what is just habit.</div>
+  <div><b>Developers and architects</b>Design sessions to learn what the register can pre-fill and how much each change would cost.</div>
+ </div>
+</div></section>
+
+<!-- ============================================================
+     SECTION 6: REQUIREMENTS (BRSD excerpt)
+     Rows come from the requirements list in the script.
+     ============================================================ -->
+<style>
+.req td:first-child,.req td:nth-child(3){white-space:nowrap;font-weight:800}
+.ac{font-size:14px;color:var(--mut)}
+.moscow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;font-size:14px;align-items:center}
+</style>
+<section class="band dark" id="brsd"><div class="wrap">
+ <h2>Requirements: an excerpt from my practice BRSD</h2>
+ <p class="lede">Each requirement can be tested, has a priority, and links back to a pain point and forward to a test case. In a real team I'd write these as drafts for the Team Leader to review.</p>
+ <p class="note" style="font-size:15px">How to read the codes: <b>FR</b> = functional requirement · <b>P1–P5</b> = the numbered pain points in the as-is process model above · <b>TC</b> = a test case in the Testing section below.</p>
+ <div class="moscow">Priority (MoSCoW: Must have, Should have, Could have): <span class="tag">Must</span><span class="tag" style="background:#fff">Should</span><span class="tag" style="background:#b4bac2">Could</span></div>
+ <table class="stack req"><thead><tr><th>ID</th><th>Requirement and acceptance criteria</th><th>Priority</th><th>Links to</th></tr></thead><tbody id="reqrows"></tbody></table>
+
+ <h3 style="margin-top:30px">Non-functional requirements</h3>
+ <table class="stack"><thead><tr><th>Area</th><th>Requirement</th></tr></thead><tbody>
+  <tr><td>Privacy</td><td>Personal information is handled in line with POPIA (the Protection of Personal Information Act). Uploaded proof of address is kept only as long as the retention schedule allows, and each time an officer views a record, it is logged.</td></tr>
+  <tr><td>Performance</td><td>The pre-filled application loads in under 3 seconds for 95% of requests at busy booking times.</td></tr>
+  <tr><td>Accessibility</td><td>Online screens meet WCAG 2.1 AA (Web Content Accessibility Guidelines) and work on low-cost Android phones with a slow connection.</td></tr>
+  <tr><td>Audit trail</td><td>Every status change records who made it, when, and at which DLTC.</td></tr>
+ </tbody></table>
+</div></section>
+
+<!-- ============================================================
+     SECTION 7: DATA DESIGN
+     The diagram is drawn by drawDataModel() in the script.
+     ============================================================ -->
+<style>
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:32px;align-items:start}
+#erd text{font-family:Overpass,Arial,sans-serif}
+.rules{margin:0;padding-left:1.2em}
+.rules li{margin-bottom:10px;font-size:15px}
+.states{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px;font-weight:800}
+.states span{border:2px solid var(--ink);border-radius:20px;padding:2px 10px}
+.states em{font-style:normal;color:var(--mut)}
+@media(max-width:900px){.dgrid{grid-template-columns:1fr}}
+</style>
+<section class="band" id="data"><div class="wrap">
+ <h2>Data design: tables, keys and the rules that protect the data</h2>
+ <p class="lede">A first-draft data model, drawn as an entity relationship diagram (ERD), that I'd bring to a design session with the software architect. I've worked with SQL Server and MongoDB, so I designed this with real tables in mind. PK = primary key, FK = foreign key, UQ = must be unique.</p>
+ <div class="dgrid">
+  <div class="scroll"><svg id="erd" viewBox="0 0 1000 480" style="min-width:880px;width:100%" role="img" aria-label="Entity relationship diagram of the renewal service"></svg></div>
+  <div>
+   <h3>Database rules</h3>
+   <ol class="rules">
+    <li>A licence can have only one card with status <b>ACTIVE</b>. Issuing a new card expires the old one in the same transaction.</li>
+    <li>An application can't be <b>BOOKED</b> until it has a payment with status <b>PAID</b>.</li>
+    <li>A DLTC can't have more confirmed bookings in a time slot than its capacity for that slot.</li>
+    <li>The ID number must pass the South African ID check-digit (Luhn) test before the register is searched.</li>
+    <li>An eye test certificate is accepted only within a set validity period. The period is stored as a setting and checked against the regulations, not hard-coded.</li>
+    <li>An application's status can only change in the order shown below. Any other change is rejected and logged.</li>
+   </ol>
+   <h3 style="margin-top:20px">Application status</h3>
+   <div class="states"><span>DRAFT</span><em>→</em><span>PAID</span><em>→</em><span>BOOKED</span><em>→</em><span>CAPTURED</span><em>→</em><span>IN PRODUCTION</span><em>→</em><span>READY</span><em>→</em><span>DELIVERED</span></div>
+   <p class="note" style="margin-top:10px">Before CAPTURED, an application can also be CANCELLED, which starts the refund rule.</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- ============================================================
+     SECTION 8: FORM REDESIGN
+     Left: design principles. Right: a clickable phone mock-up.
+     ============================================================ -->
+<style>
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(24px,4vw,56px);align-items:start}
+.princ{list-style:none;padding:0;margin:0}
+.princ li{padding:12px 0;border-bottom:1px solid var(--line)}
+.princ b{display:block;color:var(--sign)}
+/* phone frame */
+.phone{background:#fff;color:#15181c;border-radius:22px;padding:22px;border:10px solid #000;box-shadow:0 30px 60px rgba(0,0,0,.4);max-width:420px}
+.phone .st{font-size:13px;font-weight:800;color:#545b64}
+.phone h4{font-size:22px;margin:4px 0 14px;line-height:1.15}
+.bar{height:6px;background:#e3e5e8;border-radius:3px;margin-bottom:16px}
+.bar i{display:block;height:100%;width:50%;background:var(--sign);border-radius:3px}
+.ro{background:#f2f3f5;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:15px}   /* read-only field */
+.ro small{display:block;font-size:13px;color:#545b64}
+.ro em{font-style:normal;font-size:12px;font-weight:800;color:#1f7a4a}
+.phone .lbl{display:block;font-weight:800;font-size:15px;margin:14px 0 6px}
+.opt{display:flex;gap:10px;align-items:center;border:2px solid #d3d6da;border-radius:8px;padding:11px 12px;margin-bottom:8px;font-size:15px;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:#15181c;background:#fff8dc}
+.opt input{width:20px;height:20px;accent-color:#15181c}
+.phone .go{width:100%;min-height:48px;border:0;border-radius:8px;background:#15181c;color:#fff;font:inherit;font-weight:800;margin-top:12px;cursor:pointer}
+.phone .go:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+#msg{min-height:1.4em;font-size:14px;margin-top:8px;color:#1f7a4a;font-weight:800}
+@media(max-width:860px){.fgrid{grid-template-columns:1fr}.phone{margin:0 auto}}
+</style>
+<section class="band dark" id="form"><div class="wrap fgrid">
+ <div>
+  <h2>Form redesign: only ask what the register doesn't already know</h2>
+  <p class="lede">Redesigning road traffic forms is new to me, so I practised on the renewal form. I turned it into a short online flow, keeping every field the regulations require.</p>
+  <ul class="princ">
+   <li><b>Pre-fill, then confirm</b>Name, ID, licence codes and restrictions come from the register as read-only fields, labelled with where they came from.</li>
+   <li><b>One decision per screen</b>Four short steps instead of one crowded page, so fewer applications are rejected at the counter.</li>
+   <li><b>Plain language</b>"Where should we deliver your card?" instead of a field code.</li>
+   <li><b>Keep the legal fields</b>Declarations the regulations require are kept word for word. A field-by-field change log goes to the legal team for sign-off.</li>
+  </ul>
+ </div>
+ <div class="phone" aria-label="Clickable mock-up of step 2 of the online renewal form">
+  <div class="st">Renew driving licence card · Step 2 of 4</div>
+  <div class="bar"><i></i></div>
+  <h4>Check your details</h4>
+  <div class="ro"><small>Full name <em>from register</em></small>T. M. Mokoena</div>
+  <div class="ro"><small>Licence codes <em>from register</em></small>B, EB · no restrictions</div>
+  <span class="lbl">Residential address</span>
+  <div class="ro">14 Jacaranda St, Centurion, 0157</div>
+  <span class="lbl">Where should we deliver your card?</span>
+  <label class="opt"><input type="radio" name="d" value="Courier to my address" checked> Courier to my address</label>
+  <label class="opt"><input type="radio" name="d" value="Collect at my DLTC"> Collect at my DLTC</label>
+  <button class="go" id="go">Continue to payment</button>
+  <div id="msg" aria-live="polite"></div>
+  <p class="note" style="color:#545b64;margin:6px 0 0">The applicant and address are made up for this mock-up.</p>
+ </div>
+</div></section>
+
+<!-- ============================================================
+     SECTION 9: SOP (standard operating procedure)
+     ============================================================ -->
+<style>
+.sop{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px}
+.meta dt{font-weight:800;font-size:14px;color:var(--mut)}
+.meta dd{margin:0 0 12px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 48px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:6px;background:var(--sign);color:#15181c;font-weight:900;display:grid;place-items:center}
+.exc{background:var(--card);border-left:4px solid var(--red);padding:14px 16px;border-radius:0 8px 8px 0;font-size:15px}
+@media(max-width:760px){.sop{grid-template-columns:1fr}}
+</style>
+<section class="band" id="sop"><div class="wrap">
+ <h2>SOP: capturing a pre-filled renewal at the counter</h2>
+ <p class="lede">A new process only works if officers follow it the same way every time. I wrote training material for SAP Ariba users through go-live. This is the same skill, set out as a draft standard operating procedure (SOP) for the Team Leader to approve.</p>
+ <div class="sop">
+  <dl class="meta">
+   <dt>Reference</dt><dd>SOP-DLR-02 · draft for review</dd>
+   <dt>Purpose</dt><dd>Check and capture a renewal application that was filled in and paid online.</dd>
+   <dt>Who uses it</dt><dd>All DLTC counter officers who handle card renewals.</dd>
+   <dt>You need</dt><dd>Booking reference, the applicant's ID, and an eye test certificate if they have one.</dd>
+   <dt>Records kept</dt><dd>Audit log entry, photo and fingerprints, eye test result.</dd>
+  </dl>
+  <div>
+   <ol class="steps">
+    <li>Scan the booking reference. The system opens the pre-filled application. Don't type the applicant's details again.</li>
+    <li>Check the original ID against the applicant and the record on screen. If they don't match, follow exception A.</li>
+    <li>Check the date on the eye test certificate. If it has expired, or there isn't one, do the eye test and record the result.</li>
+    <li>Take the photo and fingerprints, and check the image quality on screen before moving on.</li>
+    <li>Confirm the delivery choice with the applicant, then select <b>Capture complete</b>. The status changes to CAPTURED and the applicant gets an SMS.</li>
+   </ol>
+   <div class="exc"><b>Exception A:</b> If the ID doesn't match the record, don't capture anything. Mark the application <b>On hold</b>, record the reason code and refer the applicant to the supervisor. The booking slot is released automatically.</div>
+  </div>
+ </div>
+</div></section>
+
+<!-- ============================================================
+     SECTION 10: TESTING
+     Rows come from the testCases list in the script.
+     ============================================================ -->
+<style>
+.res{font-weight:800;white-space:nowrap}
+.pyr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.pyr div{background:var(--card);border-radius:8px;padding:14px;font-size:15px}
+.pyr b{display:block;color:var(--sign)}
+@media(max-width:760px){.pyr{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band dark" id="test"><div class="wrap">
+ <h2>Testing: checking it works as designed</h2>
+ <p class="lede">As a developer I've seen how much time a vague requirement wastes. These test cases come straight from the acceptance criteria, and include cases that should fail, so everyone agrees what "done" means before building starts. In the Checks column, FR refers to a requirement in the Requirements section.</p>
+ <table class="stack"><thead><tr><th>Test</th><th>Scenario</th><th>Expected result</th><th>Checks</th></tr></thead><tbody id="tests"></tbody></table>
+ <div class="pyr">
+  <div><b>Sprint review</b>Each story is shown working against its acceptance criteria.</div>
+  <div><b>System test</b>The whole flow end to end, with a stand-in for the payment gateway.</div>
+  <div><b>Integration test</b>Register lookup, SMS and handover to the courier.</div>
+  <div><b>User acceptance test (UAT)</b>At one pilot DLTC, with real officers and test applicants.</div>
+ </div>
+</div></section>
+
+<!-- ============================================================
+     SECTION 11: HOW I WORK (Agile cycle, design sessions, 90-day plan)
+     ============================================================ -->
+<style>
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:26px 0}
+.flow div{padding:16px 14px;border-top:6px solid var(--sign);background:var(--card)}
+.flow div:nth-child(even){border-top-color:var(--ink)}
+.flow b{display:block;font-size:17px}
+.flow span{font-size:14px;color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.two ul{padding-left:1.2em;margin:0}
+.two li{margin-bottom:8px}
+@media(max-width:820px){.flow{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+<section class="band" id="agile"><div class="wrap">
+ <h2>How I work in an Agile team</h2>
+ <p class="lede">I'm in a 15-person Scrum team at MTN. We plan, track and deliver sprint work in Azure DevOps. I've seen from the developer's side what makes a good user story, and I'd bring that to analysis.</p>
+ <div class="flow">
+  <div><b>Discover</b><span>Gather requirements, watch the work being done, model the current process.</span></div>
+  <div><b>Define</b><span>Draft the to-be process, BRSD and business rules for Team Leader review.</span></div>
+  <div><b>Design</b><span>Work through the data model, specs and screens with architects and developers.</span></div>
+  <div><b>Deliver</b><span>Have stories ready before the sprint starts, and answer developers' questions the same day.</span></div>
+  <div><b>Check</b><span>Test cases, UAT support, the SOP and user training for go-live.</span></div>
+ </div>
+ <div class="two">
+  <div>
+   <h3>How I'd prepare for a design session</h3>
+   <ul>
+    <li>Share the process model, data model and open questions a couple of days before.</li>
+    <li>Walk through one full scenario instead of the whole specification.</li>
+    <li>Write down each decision, the reason and who owns it, then update the BRSD that day.</li>
+    <li>Turn the agreed points into user stories with acceptance criteria.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>My first 90 days</h3>
+   <ul>
+    <li><b>Days 1–30:</b> Learn my allocated customers, the road traffic legislation that applies to them, NaTIS processes, and the team's templates and standards. Shadow senior analysts.</li>
+    <li><b>Days 31–60:</b> Draft process models and BRSD sections for Team Leader review. Sit in on technical design sessions.</li>
+    <li><b>Days 61–90:</b> With guidance, take one small change request all the way from gathering requirements to UAT sign-off and its SOP.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<!-- ============================================================
+     SECTION 12: ABOUT ME (experience, education, skills, contact)
+     All of this comes from my CV.
+     ============================================================ -->
+<style>
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.tl{list-style:none;padding:0;margin:0 0 24px}
+.tl li{padding:0 0 18px 22px;border-left:3px solid var(--sign);position:relative}
+.tl li::before{content:"";position:absolute;left:-8px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--sign)}
+.tl b{display:block}
+.tl small{display:block;color:var(--mut);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
+.chips span{border:1.5px solid var(--line);border-radius:20px;padding:4px 12px;font-size:14px}
+.proj{list-style:none;padding:0;margin:0 0 22px}
+.proj li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.contact{font-size:18px}
+@media(max-width:820px){.about{grid-template-columns:1fr}}
+</style>
+<section class="band dark" id="about"><div class="wrap">
+ <h2>About me</h2>
+ <div class="about">
+  <div>
+   <p class="lede">I've worked as a functional analyst and as a developer, so I understand what the business needs and what the development team needs to build it. I'm detail-minded, I meet deadlines, and I like work that makes a public service easier to use.</p>
+   <h3>Experience</h3>
+   <ul class="tl">
+    <li><b>Graduate Software Developer · MTN</b><small>Sep 2025 – present · Roodepoort</small>I assisted in developing and maintaining backend APIs and microservices in TypeScript and Node.js, in a 15-person Scrum team. I also reviewed scripts for KPI compliance on non-financial audits for Group Internal Audit as a data analyst.</li>
+    <li><b>Data Analyst Graduate · FirstRand Corporate Centre</b><small>Jul 2025 – Aug 2025 · Sandton</small>Helped combine database scripts and automate workflows, which cut down manual data processing in Group Internal Audit.</li>
+    <li><b>SAP Ariba Procurement Functional Analyst · Bayajula Services</b><small>Jul 2023 – Jun 2025 · Centurion</small>Gathered requirements from business teams on several client projects, and turned their reporting and system needs into SAP Ariba solutions that matched what each client needed. Supported implementations from requirements to go-live, wrote system documentation and trained users.</li>
+   </ul>
+   <h3>Education</h3>
+   <ul class="tl">
+    <li><b>Postgraduate Diploma in Data Analytics (NQF 8)</b><small>The IIE Emeris · 2026 · with distinctions</small></li>
+    <li><b>BCIS in Application Development (NQF 7)</b><small>The IIE Varsity College · 2022</small></li>
+    <li><b>Higher Certificate in IT Support Services (NQF 5)</b><small>The IIE Varsity College · 2019</small></li>
+    <li><b>National Senior Certificate, Bachelor's pass (NQF 4)</b><small>Jeppe High School for Girls · 2017</small></li>
+   </ul>
+  </div>
+  <div>
+   <h3>Skills</h3>
+   <div class="chips"><span>Requirements gathering</span><span>Business process improvement</span><span>Root-cause analysis</span><span>System documentation</span><span>User training</span><span>SQL Server</span><span>MongoDB</span><span>TypeScript and Node.js</span><span>Python</span><span>Azure DevOps</span><span>Git</span><span>SAP Ariba</span><span>Tableau</span><span>Excel</span></div>
+   <h3>Certifications</h3>
+   <ul class="proj">
+    <li>SQL / Business Analysis Certificate · Signature Academy · 2025</li>
+    <li>Microsoft Azure Fundamentals (AZ-900) and Azure Data Fundamentals (DP-900) · 2022</li>
+    <li>SAP Ariba Supplier Management, Implementation Consultant and Application Associate · previously held</li>
+   </ul>
+   <h3>Data projects (postgraduate)</h3>
+   <ul class="proj">
+    <li><b>Insurance cost forecasting:</b> linear regression on 1,338 records, R² 0.81. Smoking status and age were the biggest cost drivers.</li>
+    <li><b>Lung cancer risk:</b> compared Random Forest and KNN. The chosen model reached 97.7% recall.</li>
+    <li><b>Best-seller prediction:</b> features built from book reviews. The best model reached ROC-AUC 0.92.</li>
+   </ul>
+   <h3>Let's talk</h3>
+   <p class="contact"><b>thuli.tshabalala98@gmail.com</b><br><span class="fill">LinkedIn link</span> · <a href="https://github.com/Thuledu">github.com/Thuledu</a></p>
+   <p class="note">English (fluent) · isiZulu (home language) · Code B driving licence</p>
+  </div>
+ </div>
+</div></section>
+
+<footer class="band" style="padding-block:22px"><div class="wrap note">The case study is a self-directed practice exercise based on public information. It does not represent the work or views of any agency. Sample names and addresses are made up.</div></footer>
+
+
+<!-- ============================================================
+     SCRIPT: fills the tables and draws the diagrams.
+     The outer { } keeps these names from clashing with anything else.
+     ============================================================ -->
+<script>{
+
+/* ---------- Small helpers ---------- */
+
+// Shortcut: $('#id') finds one element on the page
+const $ = selector => document.querySelector(selector);
+
+// Makes text safe to put inside HTML (stops < and & breaking the page)
+const esc = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+
+/* ============================================================
+   1. ROLE FIT TABLE
+   Each row: [what the advert asks, what I've done at work, section id, short label]
+   ============================================================ */
+const fitRows = [
+  ['Gather requirements from allocated customers',
+   'Gathered requirements from client teams on SAP Ariba projects for two years', '#process', 'Who I\'d talk to'],
+  ['Find flaws in legislation and processes, propose improvements',
+   'Root-cause work and findings reports on Group Internal Audit reviews', '#process', 'As-is pain points'],
+  ['Help redesign business processes and workflows',
+   'Configured supplier-onboarding workflows that improved procurement processes', '#process', 'To-be process'],
+  ['Use process modelling and requirements methods',
+   'SQL / Business Analysis certificate (2025); process diagrams (BPMN), priorities (MoSCoW) and data models (ERD) practised here', '#brsd', 'Requirements'],
+  ['Write the business systems requirements document (BRSD)',
+   'Wrote system documentation for SAP Ariba implementations', '#brsd', 'BRSD excerpt'],
+  ['Present models and specifications to the Team Leader',
+   'Explained technical information to non-technical users in training sessions', '#agile', 'How I work'],
+  ['Write SOPs for approval',
+   'Wrote user training material and supported users through go-live', '#sop', 'Draft SOP'],
+  ['Make sure business processes and technical parts support each other',
+   'At MTN I assist in developing backend APIs, so I see how requirements are built', '#brsd', 'Links from need to test'],
+  ['Amend and create road traffic forms',
+   'New to me: I practised by redesigning the renewal form', '#form', 'Form redesign'],
+  ['Design technical specs, database layout and database rules',
+   'Work with SQL Server and MongoDB, with a focus on data validation and data quality', '#data', 'Data model and rules'],
+  ['Hold technical design sessions with software architects',
+   'Work alongside developers every day in a 15-person Scrum team', '#agile', 'Design sessions'],
+  ['Specify functional requirements, user interface and output',
+   'Turned reporting and functional requirements into SAP Ariba solutions', '#form', 'Screen mock-up'],
+  ['Help test solutions at each stage',
+   'Supported go-live and post-implementation fixes; reviewed scripts for KPI compliance in audits', '#test', 'Test cases'],
+  ['Build good relationships with stakeholders',
+   'Worked with client stakeholders, technical teams and project managers', '#process', 'Stakeholders'],
+  ['3–4 years in an Agile software development environment',
+   'Over 3 years across SAP implementations (2023–2025) and Scrum at MTN (2025–now)', '#agile', 'Agile cycle'],
+  ['National Diploma in IT (NQF 6) or equivalent',
+   'BCIS in Application Development (NQF 7) and PG Dip in Data Analytics (NQF 8)', '#about', 'Education'],
+  ['Knowledge of ICT systems, networks, hardware and software',
+   'Higher Certificate in IT Support; Azure AZ-900 and DP-900', '#about', 'Certifications'],
+  ['Keep developing my own expertise',
+   'Finished a postgraduate diploma with distinctions while working full time', '#about', 'Education']
+];
+
+// Turn each row into a <tr> and put them all in the table
+$('#fitrows').innerHTML = fitRows.map(([ask, done, link, label]) =>
+  `<tr><td>${esc(ask)}</td><td>${esc(done)}</td><td><a href="${link}">${esc(label)}</a></td></tr>`
+).join('');
+
+
+/* ============================================================
+   2. REQUIREMENTS TABLE
+   Each row: [ID, requirement, acceptance criteria, priority, links]
+   P1–P5 are the numbered pain points in the as-is process.
+   ============================================================ */
+const requirements = [
+  ['FR-01', 'Pre-fill personal and licence details from the register once the applicant\'s identity is verified.',
+   'Given a verified ID number, when the applicant starts a renewal, then name, ID, licence codes and restrictions show as read-only, with their source.', 'Must', 'P2, P3 · TC-01'],
+  ['FR-02', 'Let the applicant confirm or update their residential address, with proof uploaded.',
+   'Given a changed address, when no proof is attached, then the step can\'t be completed and the reason is shown.', 'Must', 'P3 · TC-02'],
+  ['FR-03', 'Take payment before a booking is confirmed.',
+   'Given an unpaid application, when a slot is chosen, then the slot is held for 15 minutes and released if payment fails.', 'Must', 'P1 · TC-03'],
+  ['FR-04', 'Show officers the pre-filled application, so they never retype applicant details.',
+   'Given a scanned booking reference, then the officer sees the full application and can change only the biometric and eye test fields.', 'Must', 'P3 · TC-04'],
+  ['FR-05', 'Send the applicant an SMS and email each time the status changes.',
+   'Given a status change to READY, then a message with the next step is sent within 5 minutes.', 'Should', 'P4 · TC-05'],
+  ['FR-06', 'Let the applicant choose courier delivery or collection.',
+   'Given courier delivery, then the delivery fee is shown before payment and the address from FR-02 is used.', 'Should', 'P5 · TC-06']
+];
+
+// Colour of each priority tag (Must uses the default yellow)
+const priorityStyle = { Must: '', Should: 'style="background:#fff"', Could: 'style="background:#b4bac2"' };
+
+$('#reqrows').innerHTML = requirements.map(([id, text, criteria, priority, links]) =>
+  `<tr><td>${id}</td>
+       <td>${esc(text)}<div class="ac">${esc(criteria)}</div></td>
+       <td><span class="tag" ${priorityStyle[priority]}>${priority}</span></td>
+       <td>${esc(links)}</td></tr>`
+).join('');
+
+
+/* ============================================================
+   3. TEST CASES TABLE
+   Each row: [test ID, scenario, expected result, what it checks]
+   ============================================================ */
+const testCases = [
+  ['TC-01', 'Valid ID, active licence, card expires in 30 days', 'Details pre-filled read-only; renewal allowed', 'FR-01'],
+  ['TC-02', 'Address changed, no proof uploaded', 'Can\'t continue; a clear message is shown', 'FR-02 · should fail'],
+  ['TC-03', 'Payment fails at minute 14 of a 15-minute hold', 'Slot released at minute 15; no booking created', 'FR-03 · edge case'],
+  ['TC-04', 'Officer tries to edit the applicant\'s surname', 'Field is locked; the attempt is written to the audit log', 'FR-04 · should fail'],
+  ['TC-05', 'Status changes to READY', 'SMS and email sent within 5 minutes', 'FR-05'],
+  ['TC-06', 'ID number fails the check digit', 'Rejected before the register is searched', 'Data rule 4 · should fail']
+];
+
+$('#tests').innerHTML = testCases.map(([id, scenario, expected, checks]) =>
+  `<tr><td class="res">${id}</td><td>${esc(scenario)}</td><td>${esc(expected)}</td><td>${esc(checks)}</td></tr>`
+).join('');
+
+
+/* ============================================================
+   4. HERO PICTURE: a fanned stack of document "sheets"
+   Each sheet has a position, a tilt (r, in degrees), a title and a
+   kind of mini drawing (rows of text, a checklist, an ERD or a BPMN flow).
+   ============================================================ */
+function drawHeroStack(){
+  const sheets = [
+    {r:-11, x:60,  y:70, title:'Test pack',     kind:'rows'},
+    {r:-6,  x:85,  y:55, title:'SOP-DLR-02',    kind:'list'},
+    {r:-1,  x:110, y:42, title:'BRSD draft',    kind:'rows'},
+    {r:4,   x:140, y:38, title:'Data model',    kind:'erd'},
+    {r:8,   x:170, y:46, title:'To-be process', kind:'bpmn'}
+  ];
+
+  // A soft drop shadow used by every sheet
+  let svg = '<defs><filter id="sd" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-opacity=".45"/></filter></defs>';
+
+  for (const s of sheets) {
+    let mini = '';  // the small drawing on the sheet
+
+    if (s.kind === 'rows')   // grey lines that look like text
+      for (let i = 0; i < 9; i++) mini += `<rect x="22" y="${70+i*24}" width="${i%3 ? 230 : 180}" height="8" rx="2" fill="#d8dbe0"/>`;
+
+    if (s.kind === 'list')   // yellow tick boxes with lines
+      for (let i = 0; i < 6; i++) mini += `<rect x="22" y="${68+i*36}" width="18" height="18" rx="3" fill="#ffc20e"/><rect x="50" y="${73+i*36}" width="${200-i*12}" height="8" rx="2" fill="#d8dbe0"/>`;
+
+    if (s.kind === 'erd')    // four small tables joined by lines
+      mini += [[22,70],[160,70],[22,190],[160,190]].map(([x,y]) =>
+        `<rect x="${x}" y="${y}" width="110" height="80" rx="4" fill="#fff" stroke="#15181c" stroke-width="2"/><rect x="${x}" y="${y}" width="110" height="20" rx="4" fill="#15181c"/>`
+      ).join('') + '<path d="M132 110H160M77 150V190M215 150V190" stroke="#15181c" stroke-width="2"/>';
+
+    if (s.kind === 'bpmn')   // start event, two tasks, a decision and an end event
+      mini += '<path d="M20 120H280M20 200H280" stroke="#d8dbe0" stroke-width="2"/>'
+            + '<circle cx="40" cy="90" r="11" fill="none" stroke="#15181c" stroke-width="2.5"/>'
+            + '<rect x="66" y="74" width="62" height="34" rx="6" fill="#ffc20e"/>'
+            + '<rect x="150" y="146" width="62" height="34" rx="6" fill="#ffc20e"/>'
+            + '<path d="M240 230l16 16-16 16-16-16z" fill="#15181c"/>'
+            + '<circle cx="262" cy="90" r="11" fill="none" stroke="#15181c" stroke-width="5"/>'
+            + '<path d="M51 90H66M128 91H139V163H150M212 163H240V230" stroke="#15181c" stroke-width="2" fill="none"/>';
+
+    // The sheet itself: white page, title, yellow underline, then the mini drawing
+    svg += `<g transform="translate(${s.x} ${s.y}) rotate(${s.r} 150 160)" filter="url(#sd)">
+              <rect width="300" height="320" rx="8" fill="#fff"/>
+              <text x="22" y="30" font-family="Overpass,Arial" font-weight="900" font-size="17" fill="#15181c">${s.title}</text>
+              <rect x="22" y="40" width="40" height="4" fill="#ffc20e"/>${mini}
+            </g>`;
+  }
+  $('#stack').innerHTML = svg;
+}
+
+
+/* ============================================================
+   5. SWIMLANE PROCESS DIAGRAM
+   lanes: the four rows (who does the step)
+   Each step: l = lane number, c = column (left to right),
+              t = label ('|' starts a new line),
+              k = kind: 's' start, 'e' end, 'g' decision; none = task box
+              p = number of the pain point or improvement shown on it
+   notes: the explanation for each number, shown below the diagram
+   ============================================================ */
+const lanes = ['Applicant', 'NaTIS online', 'DLTC officer', 'Card production'];
+
+const flows = {
+  as: {
+    steps: [
+      {l:0,c:0,k:'s',t:'Card|expiring'},
+      {l:1,c:1,t:'Book a|slot'},
+      {l:0,c:2,t:'Travel and|queue',p:1},
+      {l:0,c:3,t:'Fill in|paper form',p:2},
+      {l:2,c:4,t:'Retype all|details',p:3},
+      {l:2,c:5,t:'Eye test,|photo, prints'},
+      {l:2,c:6,t:'Take|payment'},
+      {l:3,c:7,t:'Produce|card'},
+      {l:0,c:8,t:'Wait, no|updates',p:4},
+      {l:0,c:9,t:'Return to|collect',p:5},
+      {l:0,c:9.75,k:'e',t:''}
+    ],
+    notes: [
+      'Long queues on the day, even with a booking, because payment and checks happen at the counter.',
+      'The paper form asks for details the register already holds, which leads to errors.',
+      'Officers type the applicant\'s details again: double the work and another chance for mistakes.',
+      'No status updates, so applicants phone or visit to ask whether the card is ready.',
+      'A second trip to collect the card costs time and transport money.'
+    ]
+  },
+  to: {
+    steps: [
+      {l:0,c:0,k:'s',t:'Card|expiring'},
+      {l:1,c:1.2,t:'Pre-filled|application',p:1},
+      {l:1,c:2.4,t:'Confirm address,|pay, book',p:2},
+      {l:2,c:3.6,t:'Check ID,|biometrics',p:3},
+      {l:2,c:4.8,k:'g',t:'Eye cert|valid?'},
+      {l:2,c:6,t:'Capture|complete'},
+      {l:3,c:7.2,t:'Produce|card'},
+      {l:1,c:8.4,t:'SMS status|updates',p:4},
+      {l:0,c:9.5,k:'e',t:'Card|delivered',p:5}
+    ],
+    notes: [
+      'The register pre-fills name, ID, codes and restrictions. The applicant only confirms them (FR-01).',
+      'Address, payment and booking are done online before the visit, so the counter visit is short (FR-02, FR-03).',
+      'The officer checks the details instead of capturing them. Nothing is retyped (FR-04, SOP-DLR-02).',
+      'The applicant gets an update at every status change (FR-05).',
+      'Courier delivery by default removes the second visit (FR-06).'
+    ]
+  }
+};
+
+function drawSwimlane(view){
+  const flow = flows[view];
+  const isToBe = view === 'to';
+  const LABEL_W = 120, LANE_H = 100, TOP = 10;      // sizes in diagram units
+  const colX  = c => LABEL_W + 40 + c * 86;          // x position of a column
+  const laneY = l => TOP + l * LANE_H + LANE_H / 2;  // y position of the middle of a lane
+  const ink = 'currentColor';                        // follows the page's text colour
+  const markColour = isToBe ? 'var(--ok)' : 'var(--red)';
+
+  // Arrowhead used at the end of every connecting line
+  let svg = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${ink}"/></marker></defs>`;
+
+  // Lane backgrounds and their names on the left
+  lanes.forEach((name, i) => {
+    svg += `<rect x="0" y="${TOP+i*LANE_H}" width="1000" height="${LANE_H}" fill="${i%2 ? 'transparent' : 'rgba(127,127,127,.07)'}" stroke="rgba(127,127,127,.35)"/>
+            <rect x="0" y="${TOP+i*LANE_H}" width="${LABEL_W-10}" height="${LANE_H}" fill="rgba(127,127,127,.14)"/>
+            <text x="12" y="${laneY(i)+5}" font-weight="800" font-size="14" fill="${ink}">${name}</text>`;
+  });
+
+  // Half the width of each shape, so arrows start and stop at the edge
+  const halfWidth = s => (s.k === 's' || s.k === 'e') ? 16 : s.k === 'g' ? 26 : 39;
+
+  // Arrows from each step to the next one.
+  // Same lane: a straight line. Different lane: go right, then up or down, then right.
+  const steps = flow.steps;
+  for (let i = 0; i < steps.length - 1; i++) {
+    const a = steps[i], b = steps[i+1];
+    const x1 = colX(a.c) + halfWidth(a), y1 = laneY(a.l);
+    const x2 = colX(b.c) - halfWidth(b), y2 = laneY(b.l);
+    const d = y1 === y2 ? `M${x1} ${y1}H${x2}` : `M${x1} ${y1}H${(x1+x2)/2}V${y2}H${x2}`;
+    svg += `<path d="${d}" stroke="${ink}" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>`;
+  }
+
+  // Labels on the decision's two outcomes (to-be only)
+  if (isToBe) {
+    const g = steps[4], x = colX(g.c), y = laneY(g.l);
+    svg += `<path d="M${x} ${y+26}V${y+40}" stroke="${ink}" stroke-width="1.6"/>
+            <text x="${x+6}" y="${y+48}" font-size="11" fill="${ink}">No: do test</text>
+            <text x="${x+30}" y="${y-8}" font-size="11" fill="${ink}">Yes</text>`;
+  }
+
+  // The shapes and their labels
+  for (const s of steps) {
+    const x = colX(s.c), y = laneY(s.l), lines = s.t.split('|');
+
+    if (s.k === 's' || s.k === 'e')      // circle; the end event has a thick border
+      svg += `<circle cx="${x}" cy="${y}" r="16" fill="var(--bg)" stroke="${ink}" stroke-width="${s.k==='e' ? 5 : 2.5}"/>`;
+    else if (s.k === 'g')                // diamond for a decision
+      svg += `<path d="M${x} ${y-26}L${x+26} ${y}L${x} ${y+26}L${x-26} ${y}z" fill="var(--bg)" stroke="${ink}" stroke-width="2.2"/>`;
+    else                                 // rounded box for a task (yellow in the to-be view)
+      svg += `<rect x="${x-39}" y="${y-25}" width="78" height="50" rx="7" fill="${isToBe ? '#ffc20e' : 'var(--bg)'}" stroke="${isToBe ? '#ffc20e' : ink}" stroke-width="2"/>`;
+
+    // Text: inside task boxes, under circles, above the diamond
+    if (s.k === 'g') {
+      svg += `<text x="${x}" y="${y-32}" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">${esc(lines.join(' '))}</text>`;
+    } else {
+      const textColour = isToBe && !s.k ? '#15181c' : ink;
+      const firstY = s.k ? y + 30 : y - (lines.length - 1) * 7 + 4;
+      lines.forEach((t, j) => svg += `<text x="${x}" y="${firstY + j*14}" text-anchor="middle" font-size="12" font-weight="${s.k ? 400 : 800}" fill="${textColour}">${esc(t)}</text>`);
+    }
+
+    // Numbered marker in the top-right corner
+    if (s.p) {
+      const mx = x + (s.k ? 16 : 36), my = y - (s.k ? 16 : 24);
+      svg += `<circle cx="${mx}" cy="${my}" r="11" fill="${markColour}"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${s.p}</text>`;
+    }
+  }
+  $('#swim').innerHTML = svg;
+
+  // The numbered notes under the diagram
+  $('#pains').innerHTML = flow.notes.map((note, i) =>
+    `<li><i style="background:${markColour}">${i+1}</i><span>${esc(note)}</span></li>`).join('');
+
+  // Show which button is selected
+  $('#bAs').setAttribute('aria-pressed', !isToBe);
+  $('#bTo').setAttribute('aria-pressed', isToBe);
+}
+
+
+/* ============================================================
+   6. DATA MODEL (entity relationship diagram)
+   Each table: name, top-left position (x, y) and its fields.
+   Fields starting with PK, FK or UQ show that word in bold.
+   ============================================================ */
+const tables = [
+  {name:'DLTC',               x:20,  y:20,  fields:['PK dltc_id','name','province','slot_capacity']},
+  {name:'Booking',            x:270, y:20,  fields:['PK booking_id','FK dltc_id','slot_start','status']},
+  {name:'RenewalApplication', x:520, y:20,  fields:['PK app_id','FK person_id','FK booking_id','status','delivery_method','submitted_at']},
+  {name:'Payment',            x:770, y:20,  fields:['PK payment_id','FK app_id','amount','status']},
+  {name:'LicenceCard',        x:20,  y:290, fields:['PK card_id','FK licence_id','UQ card_number','expiry_date','status']},
+  {name:'DrivingLicence',     x:270, y:290, fields:['PK licence_id','FK person_id','licence_codes','restrictions']},
+  {name:'Person',             x:520, y:290, fields:['PK person_id','UQ id_number','surname','initials','address_id']},
+  {name:'EyeTestResult',      x:770, y:290, fields:['PK result_id','FK app_id','source','result','tested_on']}
+];
+
+function drawDataModel(){
+  const W = 210, ink = 'currentColor';
+  let svg = '';
+
+  // A small text label such as "1" or "N" (how many on each side of a link)
+  const label = (x, y, text, anchor='start') =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="13" font-weight="800" fill="${ink}">${text}</text>`;
+
+  // A horizontal link between two neighbouring tables, with a label at each end
+  const link = (x1, y, x2, a, b) =>
+    `<path d="M${x1} ${y}H${x2}" stroke="${ink}" stroke-width="1.8"/>` + label(x1+5, y-6, a) + label(x2-5, y-6, b, 'end');
+
+  // Links are drawn first so the tables sit on top of them
+  svg += link(230, 52, 270, '1', 'N');   // one DLTC has many Bookings
+  svg += link(480, 52, 520, '1', '1');   // one Booking per Application
+  svg += link(730, 52, 770, '1', 'N');   // one Application has many Payments
+  svg += link(230, 322, 270, 'N', '1');  // one Licence has many Cards
+  svg += link(480, 322, 520, 'N', '1');  // one Person has many Licences
+  // one Person has many Applications (vertical)
+  svg += `<path d="M625 192V290" stroke="${ink}" stroke-width="1.8"/>` + label(632, 210, 'N') + label(632, 282, '1');
+  // one Application has one Eye Test Result (elbow line)
+  svg += `<path d="M730 160H875V290" stroke="${ink}" stroke-width="1.8" fill="none"/>` + label(738, 154, '1') + label(882, 282, '1');
+
+  // Each table: border, yellow header with the name, then one line per field
+  for (const t of tables) {
+    const height = 40 + t.fields.length * 22;
+    svg += `<rect x="${t.x}" y="${t.y}" width="${W}" height="${height}" rx="6" fill="var(--bg)" stroke="${ink}" stroke-width="2"/>
+            <path d="M${t.x} ${t.y+6}a6 6 0 0 1 6-6h${W-12}a6 6 0 0 1 6 6v26h-${W}z" fill="#ffc20e"/>
+            <text x="${t.x+12}" y="${t.y+22}" font-size="14" font-weight="900" fill="#15181c">${t.name}</text>`;
+    t.fields.forEach((field, i) => {
+      const prefix = field.slice(0, 2);
+      const isKey = ['PK', 'FK', 'UQ'].includes(prefix);
+      const content = isKey ? `<tspan font-weight="900">${prefix}</tspan> ${esc(field.slice(3))}` : esc(field);
+      svg += `<text x="${t.x+12}" y="${t.y+52+i*22}" font-size="13" fill="${ink}">${content}</text>`;
+    });
+  }
+  $('#erd').innerHTML = svg;
+}
+
+
+/* ============================================================
+   7. START EVERYTHING
+   ============================================================ */
+drawHeroStack();
+drawSwimlane('as');   // open on the current (as-is) process
+drawDataModel();
+
+// Swimlane buttons
+$('#bAs').addEventListener('click', () => drawSwimlane('as'));
+$('#bTo').addEventListener('click', () => drawSwimlane('to'));
+
+// Form mock-up: show a message instead of really submitting
+$('#go').addEventListener('click', () => {
+  const choice = document.querySelector('input[name=d]:checked').value;
+  $('#msg').textContent = `Saved: ${choice}. Next step is payment (mock-up only).`;
+});
+
+}</script>
+</body>
+</html>
